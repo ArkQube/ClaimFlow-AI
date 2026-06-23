@@ -1,0 +1,218 @@
+{
+  "claims": [
+    {
+      "claim_id": "CLM-2026-0001",
+      "type": "auto",
+      "status": "submitted",
+      "submitted_at": "2026-06-20T09:15:00Z",
+      "policyholder": {
+        "id": "POL-10421",
+        "name": "Sarah Chen",
+        "email": "sarah.chen@example.com",
+        "phone": "+1-555-0101",
+        "policy_number": "AUTO-2025-88421",
+        "policy_start": "2025-01-15",
+        "policy_end": "2026-01-14",
+        "premium_paid": true
+      },
+      "incident": {
+        "date": "2026-06-18",
+        "time": "14:30",
+        "location": "Interstate 95, Exit 42, Springfield, IL",
+        "description": "Rear-ended at a traffic light. Other driver admitted fault. Minor bumper damage and tail light broken.",
+        "police_report_filed": true,
+        "police_report_number": "SPD-2026-44821"
+      },
+      "claim_amount": 2800.00,
+      "documents": [
+        {"type": "police_report", "filename": "police_report_SPD2026.pdf", "uploaded": true},
+        {"type": "photos", "filename": "bumper_damage_photos.zip", "uploaded": true},
+        {"type": "repair_estimate", "filename": "springfield_auto_estimate.pdf", "uploaded": true},
+        {"type": "drivers_license", "filename": "chen_dl.pdf", "uploaded": true}
+      ],
+      "notes": "Straightforward low-value auto claim with full documentation. Should be fast-tracked.",
+      "_test_expectations": {
+        "fraud_risk": "low",
+        "triage_priority": "standard",
+        "auto_approve_eligible": true,
+        "expected_resolution": "auto_approved"
+      }
+    },
+    {
+      "claim_id": "CLM-2026-0002",
+      "type": "auto",
+      "status": "submitted",
+      "submitted_at": "2026-06-19T03:45:00Z",
+      "policyholder": {
+        "id": "POL-29833",
+        "name": "Marcus Webb",
+        "email": "m.webb@example.com",
+        "phone": "+1-555-0102",
+        "policy_number": "AUTO-2025-29833",
+        "policy_start": "2026-05-01",
+        "policy_end": "2027-04-30",
+        "premium_paid": true
+      },
+      "incident": {
+        "date": "2026-06-18",
+        "time": "23:55",
+        "location": "Rural Route 7, unincorporated Cook County, IL",
+        "description": "Vehicle total loss. Car went off road and caught fire. No witnesses. Driver was not injured.",
+        "police_report_filed": false,
+        "police_report_number": null
+      },
+      "claim_amount": 78500.00,
+      "documents": [
+        {"type": "photos", "filename": "burned_vehicle.jpg", "uploaded": true}
+      ],
+      "prior_claims": [
+        {"claim_id": "CLM-2024-8812", "type": "auto", "amount": 15000.00, "date": "2024-11-02", "status": "paid"},
+        {"claim_id": "CLM-2025-1190", "type": "auto", "amount": 32000.00, "date": "2025-06-15", "status": "paid"}
+      ],
+      "notes": "Multiple red flags: new policy (48 days old), late-night incident, no witnesses, no police report, high value, prior claim history, total loss by fire.",
+      "_test_expectations": {
+        "fraud_risk": "high",
+        "triage_priority": "urgent",
+        "auto_approve_eligible": false,
+        "expected_resolution": "siu_referral"
+      }
+    },
+    {
+      "claim_id": "CLM-2026-0003",
+      "type": "health",
+      "status": "submitted",
+      "submitted_at": "2026-06-21T11:00:00Z",
+      "policyholder": {
+        "id": "POL-55102",
+        "name": "Priya Sharma",
+        "email": "priya.sharma@example.com",
+        "phone": "+1-555-0103",
+        "policy_number": "HLTH-2024-55102",
+        "policy_start": "2024-03-01",
+        "policy_end": "2027-02-28",
+        "premium_paid": true
+      },
+      "incident": {
+        "date": "2026-06-15",
+        "time": "09:00",
+        "location": "St. Mary's Hospital, Chicago, IL",
+        "description": "Emergency appendectomy. Admitted through ER with acute appendicitis. Discharged after 2-day stay.",
+        "police_report_filed": false,
+        "police_report_number": null
+      },
+      "claim_amount": 18750.00,
+      "documents": [
+        {"type": "hospital_bill", "filename": "st_marys_itemized_bill.pdf", "uploaded": true},
+        {"type": "doctor_notes", "filename": "dr_patel_notes.pdf", "uploaded": true}
+      ],
+      "missing_documents": [
+        {"type": "insurance_card_copy", "reason": "Required for verification"},
+        {"type": "pre_authorization", "reason": "ER admission — may be waived but needs documentation"},
+        {"type": "discharge_summary", "reason": "Required for claim processing"}
+      ],
+      "notes": "Legitimate health claim but missing 3 required documents. Should trigger document request communication before processing.",
+      "_test_expectations": {
+        "fraud_risk": "low",
+        "triage_priority": "standard",
+        "auto_approve_eligible": false,
+        "expected_resolution": "pending_documents"
+      }
+    },
+    {
+      "claim_id": "CLM-2026-0004",
+      "type": "home",
+      "status": "submitted",
+      "submitted_at": "2026-06-20T16:30:00Z",
+      "policyholder": {
+        "id": "POL-77250",
+        "name": "David & Maria Gonzalez",
+        "email": "gonzalez.dm@example.com",
+        "phone": "+1-555-0104",
+        "policy_number": "HOME-2023-77250",
+        "policy_start": "2023-08-01",
+        "policy_end": "2026-07-31",
+        "premium_paid": true
+      },
+      "incident": {
+        "date": "2026-06-17",
+        "time": "16:00",
+        "location": "742 Evergreen Terrace, Naperville, IL",
+        "description": "Severe hailstorm caused extensive roof damage, broken skylights, and siding damage. Neighbors also affected. Local emergency declared.",
+        "police_report_filed": false,
+        "police_report_number": null,
+        "weather_event_verified": true,
+        "fema_declaration": "DR-5102-IL"
+      },
+      "claim_amount": 34200.00,
+      "documents": [
+        {"type": "photos", "filename": "roof_damage_drone_photos.zip", "uploaded": true},
+        {"type": "contractor_estimate", "filename": "apex_roofing_estimate.pdf", "uploaded": true},
+        {"type": "weather_report", "filename": "nws_hail_report_061726.pdf", "uploaded": true},
+        {"type": "neighbor_claim_reference", "filename": "neighborhood_damage_report.pdf", "uploaded": true}
+      ],
+      "notes": "High-value home claim with strong corroborating evidence (weather event, FEMA declaration, neighbor claims). Needs adjuster field inspection before settlement.",
+      "_test_expectations": {
+        "fraud_risk": "low",
+        "triage_priority": "high",
+        "auto_approve_eligible": false,
+        "expected_resolution": "adjuster_review"
+      }
+    },
+    {
+      "claim_id": "CLM-2026-0005",
+      "type": "travel",
+      "status": "submitted",
+      "submitted_at": "2026-06-22T08:00:00Z",
+      "policyholder": {
+        "id": "POL-91003",
+        "name": "James Okafor",
+        "email": "j.okafor@example.com",
+        "phone": "+1-555-0105",
+        "policy_number": "TRVL-2026-91003",
+        "policy_start": "2026-06-01",
+        "policy_end": "2026-06-30",
+        "premium_paid": true
+      },
+      "incident": {
+        "date": "2026-06-10",
+        "time": "06:00",
+        "location": "Lagos, Nigeria → London Heathrow, United Kingdom",
+        "description": "Flight cancelled due to airline strike. Had to rebook on different airline at higher cost. Missed connecting flight to New York, required hotel stay.",
+        "police_report_filed": false,
+        "police_report_number": null
+      },
+      "claim_amount": 3200.00,
+      "documents": [
+        {"type": "booking_confirmation", "filename": "original_booking.pdf", "uploaded": true},
+        {"type": "cancellation_notice", "filename": "airline_cancellation_email.pdf", "uploaded": true},
+        {"type": "rebooking_receipt", "filename": "new_flight_receipt.pdf", "uploaded": true},
+        {"type": "hotel_receipt", "filename": "heathrow_hotel_receipt.pdf", "uploaded": true}
+      ],
+      "compliance_flags": [
+        {"rule": "OFAC_SCREENING", "status": "requires_check", "detail": "International travel claim involving Nigeria — OFAC screening required"},
+        {"rule": "CROSS_BORDER_REGS", "status": "requires_check", "detail": "Multi-jurisdiction claim (Nigeria, UK, US) — regulatory compliance check needed"},
+        {"rule": "CURRENCY_CONVERSION", "status": "requires_check", "detail": "Expenses in multiple currencies — conversion verification required"}
+      ],
+      "notes": "Legitimate travel claim but triggers multiple compliance checks due to international routing. OFAC screening and cross-border regulatory review required.",
+      "_test_expectations": {
+        "fraud_risk": "low",
+        "triage_priority": "standard",
+        "auto_approve_eligible": false,
+        "expected_resolution": "compliance_review"
+      }
+    }
+  ],
+  "_metadata": {
+    "version": "1.0.0",
+    "description": "Sample claims for ClaimFlow AI demo and testing",
+    "generated_at": "2026-06-23T00:00:00Z",
+    "claim_count": 5,
+    "coverage": [
+      "Low-risk auto claim (auto-approve path)",
+      "High-risk suspicious claim (SIU referral path)",
+      "Health claim with missing documents (document-request path)",
+      "Home claim requiring adjuster review (field-inspection path)",
+      "Travel claim with compliance flags (regulatory-review path)"
+    ]
+  }
+}
