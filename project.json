@@ -11,8 +11,8 @@
   "dependencies": {},
   "entryPoints": [
     {
-      "filePath": "main.py",
-      "uniqueId": "main-entry",
+      "filePath": "uipath_entry.py",
+      "uniqueId": "uipath-entry",
       "input": [],
       "output": []
     }
