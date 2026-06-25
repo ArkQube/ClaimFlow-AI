@@ -118,9 +118,9 @@ stateDiagram-v2
 
 ## 🔗 External Integrations
 
-- **LangChain + GPT-4o** — Fraud detection reasoning chains
+- **LangChain + Groq (Llama 3.3 70B)** — Fraud detection reasoning chains (FREE tier)
 - **CrewAI** — Customer communication (Writer + Reviewer crew)
-- **OpenAI API** — LLM backbone for intelligent analysis
+- **OpenAI API** — Optional paid alternative for LLM backbone
 
 ---
 
@@ -129,9 +129,8 @@ stateDiagram-v2
 ### Prerequisites
 
 - **Python 3.11+**
-- **Node.js 18+** (for UiPath CLI)
-- **UiPath Automation Cloud** account
-- **OpenAI API key** (or use demo mode — no keys needed!)
+- **UiPath Automation Cloud** account (via UiPath Labs)
+- **Groq API key** (FREE — sign up at console.groq.com) or use demo mode
 
 ### Installation
 
@@ -168,12 +167,12 @@ python main.py
 curl -X POST http://localhost:8000/api/demo/run
 ```
 
-### Run with Live APIs
+### Run with Live LLM (Free Groq)
 
 ```bash
-# Set your API keys in .env
+# Set your Groq API key in .env (free at console.groq.com)
 DEMO_MODE=false
-OPENAI_API_KEY=sk-your-key-here
+GROQ_API_KEY=gsk-your-key-here
 
 # Start the server
 python main.py
@@ -258,10 +257,17 @@ claimflow-ai/
 │       └── agent.py                 # CrewAI customer communications
 ├── data/
 │   └── sample_claims.json           # Sample claims for testing
-├── docs/
-│   ├── ARCHITECTURE.md              # System architecture
-│   ├── AGENTS.md                    # Agent specifications
-│   └── SETUP.md                     # Setup guide
+├── dashboard/
+│   └── index.html                   # Interactive demo dashboard
+├── uipath_integration/
+│   ├── maestro_case.py              # UiPath Maestro Case API
+│   ├── agent_builder.py             # Agent Builder deployment
+│   └── api_workflow.py              # API Workflows (CRM/payment)
+├── scripts/
+│   ├── demo_runner.py               # Rich CLI demo runner
+│   └── setup_uipath.py              # Automated UiPath setup
+├── .github/
+│   └── workflows/ci.yml             # GitHub Actions CI
 ├── tests/
 │   ├── conftest.py                  # Pytest fixtures
 │   └── test_agents.py              # Unit tests
@@ -285,7 +291,7 @@ claimflow-ai/
 
 | Member | Role |
 |--------|------|
-| [Your Name] | Lead Developer & Architect |
+| Alok Singh | Solo Developer & Architect |
 
 ---
 

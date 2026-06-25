@@ -1,0 +1,25 @@
+{
+  "projectId": "claimflow-ai",
+  "name": "ClaimFlow AI",
+  "description": "Multi-agent insurance claims orchestration system for UiPath AgentHack 2026",
+  "projectVersion": "1.0.0",
+  "designVersion": "2024.10.0",
+  "studioVersion": "2024.10.0",
+  "language": "python",
+  "targetFramework": "Portable",
+  "projectType": "Agent",
+  "dependencies": {},
+  "entryPoints": [
+    {
+      "filePath": "main.py",
+      "uniqueId": "main-entry",
+      "input": [],
+      "output": []
+    }
+  ],
+  "runtimeOptions": {
+    "autoDispose": false,
+    "requiresUserInteraction": false,
+    "supportsPersistence": true
+  }
+}

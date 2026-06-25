@@ -42,6 +42,9 @@ class Config:
     openai_model: str = "gpt-4o"
     openai_temperature: float = 0.1
 
+    # -- Groq (free LLM tier) --------------------------------------------------
+    groq_api_key: Optional[str] = None
+
     # -- UiPath ----------------------------------------------------------------
     uipath_url: Optional[str] = None
     uipath_access_token: Optional[str] = None
@@ -64,6 +67,7 @@ class Config:
 
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
         self.openai_model = os.getenv("OPENAI_MODEL", "gpt-4o")
+        self.groq_api_key = os.getenv("GROQ_API_KEY")
 
         self.uipath_url = os.getenv("UIPATH_URL")
         self.uipath_access_token = os.getenv("UIPATH_ACCESS_TOKEN")
@@ -74,13 +78,13 @@ class Config:
         self.settlement_auto_approve_limit = float(os.getenv("SETTLEMENT_AUTO_APPROVE_LIMIT", "5000"))
 
         # Auto-disable demo mode if API keys are present
-        if self.openai_api_key and os.getenv("DEMO_MODE") is None:
+        if (self.openai_api_key or self.groq_api_key) and os.getenv("DEMO_MODE") is None:
             self.demo_mode = False
 
     @property
     def is_real_mode(self) -> bool:
         """Return True when we have valid API keys and demo_mode is off."""
-        return not self.demo_mode and bool(self.openai_api_key)
+        return not self.demo_mode and bool(self.openai_api_key or self.groq_api_key)
 
 
 @lru_cache(maxsize=1)

@@ -1,0 +1,172 @@
+{
+  "caseDefinition": {
+    "name": "Insurance Claim",
+    "description": "ClaimFlow AI — Multi-agent insurance claims processing case",
+    "version": "1.0.0",
+    "fields": [
+      {
+        "name": "ClaimId",
+        "type": "String",
+        "required": true,
+        "description": "Unique claim identifier (e.g., CLM-A1B2C3D4)"
+      },
+      {
+        "name": "ClaimantName",
+        "type": "String",
+        "required": true,
+        "description": "Full name of the policyholder"
+      },
+      {
+        "name": "ClaimType",
+        "type": "String",
+        "required": true,
+        "allowedValues": ["AUTO", "HOME", "HEALTH", "LIFE", "TRAVEL"],
+        "description": "Category of insurance claim"
+      },
+      {
+        "name": "Amount",
+        "type": "Decimal",
+        "required": true,
+        "description": "Claimed amount in USD"
+      },
+      {
+        "name": "Description",
+        "type": "String",
+        "required": true,
+        "description": "Incident description"
+      },
+      {
+        "name": "IncidentDate",
+        "type": "DateTime",
+        "required": true,
+        "description": "Date the incident occurred"
+      },
+      {
+        "name": "FraudRiskScore",
+        "type": "Integer",
+        "required": false,
+        "description": "Fraud risk score 0-100 from AI agent"
+      },
+      {
+        "name": "FraudRiskLevel",
+        "type": "String",
+        "required": false,
+        "allowedValues": ["LOW", "MEDIUM", "HIGH"],
+        "description": "Fraud risk classification"
+      },
+      {
+        "name": "IsCompliant",
+        "type": "Boolean",
+        "required": false,
+        "description": "Whether claim passes compliance checks"
+      },
+      {
+        "name": "SettlementAmount",
+        "type": "Decimal",
+        "required": false,
+        "description": "Approved settlement amount"
+      },
+      {
+        "name": "Priority",
+        "type": "Integer",
+        "required": false,
+        "description": "Priority score 1-10"
+      }
+    ],
+    "stages": [
+      {
+        "name": "Intake",
+        "type": "Automated",
+        "description": "Document processing and data extraction via IDP",
+        "slaHours": 1,
+        "agent": "DocumentIntakeAgent"
+      },
+      {
+        "name": "Triage",
+        "type": "Automated",
+        "description": "Claim classification by type, severity, priority",
+        "slaHours": 0.5,
+        "agent": "TriageAgent"
+      },
+      {
+        "name": "Investigation",
+        "type": "Automated",
+        "description": "Parallel fraud detection + compliance checks",
+        "slaHours": 2,
+        "agents": ["FraudDetectionAgent", "ComplianceCheckAgent"]
+      },
+      {
+        "name": "FraudReview",
+        "type": "Human",
+        "description": "Special investigation for high-risk claims (score > 70)",
+        "slaHours": 24,
+        "assignee": "SpecialInvestigator",
+        "actionCenterTask": true
+      },
+      {
+        "name": "Assessment",
+        "type": "Automated",
+        "description": "Calculate settlement amount based on policy and assessments",
+        "slaHours": 1,
+        "agent": "SettlementCalculator"
+      },
+      {
+        "name": "AdjusterReview",
+        "type": "Human",
+        "description": "Senior adjuster review for medium-risk or high-value claims",
+        "slaHours": 8,
+        "assignee": "SeniorAdjuster",
+        "actionCenterTask": true
+      },
+      {
+        "name": "Settlement",
+        "type": "Automated",
+        "description": "Generate and send settlement offer to claimant",
+        "slaHours": 0.5,
+        "agent": "CommunicationAgent"
+      },
+      {
+        "name": "Payment",
+        "type": "Automated",
+        "description": "Process payment via API Workflow and RPA bot",
+        "slaHours": 1,
+        "agent": "PaymentBot"
+      },
+      {
+        "name": "Closed",
+        "type": "Terminal",
+        "description": "Case successfully closed with payment complete"
+      },
+      {
+        "name": "Denied",
+        "type": "Terminal",
+        "description": "Claim denied (fraud, non-compliance, or adjuster decision)"
+      },
+      {
+        "name": "Appeal",
+        "type": "Human",
+        "description": "Customer appeal handled by independent reviewer",
+        "slaHours": 48,
+        "assignee": "IndependentReviewer",
+        "actionCenterTask": true
+      }
+    ],
+    "transitions": [
+      { "from": "Intake", "to": "Triage", "condition": "DocumentsProcessed" },
+      { "from": "Triage", "to": "Investigation", "condition": "ClassificationComplete" },
+      { "from": "Investigation", "to": "FraudReview", "condition": "FraudRiskScore > 70" },
+      { "from": "Investigation", "to": "AdjusterReview", "condition": "FraudRiskScore > 30 AND FraudRiskScore <= 70" },
+      { "from": "Investigation", "to": "Assessment", "condition": "FraudRiskScore <= 30" },
+      { "from": "FraudReview", "to": "Assessment", "condition": "HumanDecision == APPROVE" },
+      { "from": "FraudReview", "to": "Denied", "condition": "HumanDecision == DENY" },
+      { "from": "AdjusterReview", "to": "Settlement", "condition": "HumanDecision == APPROVE" },
+      { "from": "AdjusterReview", "to": "Denied", "condition": "HumanDecision == DENY" },
+      { "from": "Assessment", "to": "Settlement", "condition": "SettlementAmount <= AutoApproveLimit" },
+      { "from": "Assessment", "to": "AdjusterReview", "condition": "SettlementAmount > AutoApproveLimit" },
+      { "from": "Settlement", "to": "Payment", "condition": "OfferGenerated" },
+      { "from": "Payment", "to": "Closed", "condition": "PaymentComplete" },
+      { "from": "Denied", "to": "Appeal", "condition": "CustomerAppeals" },
+      { "from": "Appeal", "to": "Investigation", "condition": "AppealAccepted" }
+    ]
+  }
+}

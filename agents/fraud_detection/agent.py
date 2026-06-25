@@ -96,23 +96,55 @@ class FraudDetectionAgent:
         )
 
     def _initialize_chain(self) -> None:
-        """Initialize the LangChain chain with GPT-4o."""
+        """Initialize the LangChain chain with Groq (free) or OpenAI."""
         try:
-            from langchain_openai import ChatOpenAI
             from langchain_core.prompts import ChatPromptTemplate
             from langchain_core.output_parsers import JsonOutputParser
 
-            llm = ChatOpenAI(
-                model="gpt-4o",
-                temperature=0.1,
-                api_key=self.config.openai_api_key,
-            )
+            llm = None
+
+            # Try Groq first (free tier)
+            groq_key = self.config.groq_api_key
+            if groq_key:
+                try:
+                    from langchain_groq import ChatGroq
+                    llm = ChatGroq(
+                        model="llama-3.3-70b-versatile",
+                        temperature=0.1,
+                        api_key=groq_key,
+                    )
+                    logger.info("Using Groq (llama-3.3-70b-versatile) — FREE tier")
+                except ImportError:
+                    # Groq package not installed, try OpenAI-compatible endpoint
+                    from langchain_openai import ChatOpenAI
+                    llm = ChatOpenAI(
+                        model="llama-3.3-70b-versatile",
+                        temperature=0.1,
+                        api_key=groq_key,
+                        base_url="https://api.groq.com/openai/v1",
+                    )
+                    logger.info("Using Groq via OpenAI-compatible endpoint — FREE tier")
+
+            # Fall back to OpenAI if no Groq key
+            if llm is None and self.config.openai_api_key:
+                from langchain_openai import ChatOpenAI
+                llm = ChatOpenAI(
+                    model=self.config.openai_model,
+                    temperature=0.1,
+                    api_key=self.config.openai_api_key,
+                )
+                logger.info("Using OpenAI (%s)", self.config.openai_model)
+
+            if llm is None:
+                logger.warning("No LLM API key found, falling back to demo mode")
+                self.demo_mode = True
+                return
 
             prompt = ChatPromptTemplate.from_template(FRAUD_ANALYSIS_PROMPT)
             parser = JsonOutputParser()
             self._chain = prompt | llm | parser
 
-            logger.info("LangChain chain initialized successfully with GPT-4o")
+            logger.info("LangChain chain initialized successfully")
         except ImportError as e:
             logger.warning(
                 "LangChain dependencies not available, falling back to demo mode: %s", e

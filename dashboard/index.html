@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaimFlow AI — Intelligent Insurance Claims Orchestration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: rgba(17, 24, 39, 0.6);
+  --bg-card-hover: rgba(25, 34, 56, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.15);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  --accent-blue: #667eea;
+  --accent-purple: #764ba2;
+  --accent-pink: #f093fb;
+  --accent-cyan: #22d3ee;
+  --accent-green: #34d399;
+  --accent-yellow: #fbbf24;
+  --accent-red: #f87171;
+  --accent-orange: #fb923c;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow-blue: 0 0 30px rgba(102, 126, 234, 0.15);
+  --shadow-glow-purple: 0 0 30px rgba(118, 75, 162, 0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-med: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATED BACKGROUND — GRID + PARTICLES
+   ═══════════════════════════════════════════════════════════════ */
+#bg-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+.bg-grid {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.bg-radial {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 800px 600px at 20% 10%, rgba(102, 126, 234, 0.08), transparent),
+    radial-gradient(ellipse 600px 500px at 80% 80%, rgba(118, 75, 162, 0.06), transparent),
+    radial-gradient(ellipse 500px 400px at 50% 50%, rgba(240, 147, 251, 0.04), transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.app-wrapper {
+  position: relative; z-index: 1;
+  max-width: 1440px; margin: 0 auto;
+  padding: 0 24px 60px;
+}
+.section { margin-bottom: 32px; }
+.section-header {
+  font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 16px; display: flex;
+  align-items: center; gap: 10px;
+  color: var(--text-primary);
+}
+.section-header i { color: var(--accent-blue); font-size: 1rem; }
+.section-header .line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--glass-border), transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLASS CARD MIXIN
+   ═══════════════════════════════════════════════════════════════ */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+.glass:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════════ */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px; margin-top: 20px; margin-bottom: 28px;
+  flex-wrap: wrap; gap: 16px;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.logo {
+  font-size: 1.75rem; font-weight: 900;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; letter-spacing: -0.5px;
+}
+.logo-emoji { -webkit-text-fill-color: initial; }
+.subtitle { font-size: 0.82rem; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.status-badge {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.82rem; color: var(--accent-green); font-weight: 500;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse-green 2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
+}
+@keyframes pulse-green {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.3); }
+}
+.hackathon-badge {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 600; color: var(--accent-blue);
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STATS CARDS
+   ═══════════════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.stat-card {
+  padding: 24px; position: relative; overflow: hidden;
+  cursor: default;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.stat-card:nth-child(1)::before { background: linear-gradient(90deg, #667eea, #764ba2); }
+.stat-card:nth-child(2)::before { background: linear-gradient(90deg, #22d3ee, #667eea); }
+.stat-card:nth-child(3)::before { background: linear-gradient(90deg, #34d399, #22d3ee); }
+.stat-card:nth-child(4)::before { background: linear-gradient(90deg, #f093fb, #667eea); }
+.stat-card:hover { transform: translateY(-3px); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: 14px;
+}
+.stat-card:nth-child(1) .stat-icon { background: rgba(102, 126, 234, 0.12); color: var(--accent-blue); }
+.stat-card:nth-child(2) .stat-icon { background: rgba(34, 211, 238, 0.12); color: var(--accent-cyan); }
+.stat-card:nth-child(3) .stat-icon { background: rgba(52, 211, 153, 0.12); color: var(--accent-green); }
+.stat-card:nth-child(4) .stat-icon { background: rgba(240, 147, 251, 0.12); color: var(--accent-pink); }
+.stat-value { font-size: 2rem; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+.stat-label { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+.stat-change {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; font-weight: 600; margin-top: 8px;
+  padding: 3px 8px; border-radius: 6px;
+}
+.stat-change.positive { color: var(--accent-green); background: rgba(52, 211, 153, 0.1); }
+.stat-change.highlight { color: var(--accent-cyan); background: rgba(34, 211, 238, 0.1); }
+
+/* ═══════════════════════════════════════════════════════════════
+   AGENT STATUS PANEL
+   ═══════════════════════════════════════════════════════════════ */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.agent-card {
+  padding: 20px; display: flex; gap: 14px;
+  align-items: flex-start; cursor: default;
+}
+.agent-card:hover { transform: translateY(-2px); }
+.agent-emoji { font-size: 1.8rem; flex-shrink: 0; margin-top: 2px; }
+.agent-info { flex: 1; min-width: 0; }
+.agent-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+.agent-framework { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+.agent-meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.agent-status {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.72rem; font-weight: 600; color: var(--accent-green);
+}
+.agent-status-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green);
+  animation: pulse-green 2.5s ease-in-out infinite;
+}
+.agent-lastrun { font-size: 0.7rem; color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════════════════════════
+   PIPELINE VISUALIZATION
+   ═══════════════════════════════════════════════════════════════ */
+.pipeline-container { padding: 28px; overflow-x: auto; }
+.pipeline-stages {
+  display: flex; align-items: center; gap: 0;
+  min-width: 900px; position: relative; padding: 12px 0;
+}
+.pipeline-stage {
+  display: flex; flex-direction: column; align-items: center;
+  position: relative; flex: 1;
+}
+.stage-node {
+  width: 100px; height: 100px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  background: rgba(255,255,255, 0.03);
+  border: 2px solid rgba(255,255,255, 0.08);
+  transition: all var(--transition-med); position: relative; z-index: 2;
+  padding: 8px; text-align: center; line-height: 1.3;
+}
+.stage-node .stage-icon { font-size: 1.3rem; margin-bottom: 4px; }
+.stage-connector {
+  position: absolute; top: 50px; left: calc(50% + 50px);
+  width: calc(100% - 100px); height: 2px; z-index: 1;
+  background: rgba(255,255,255,0.06);
+}
+.pipeline-stage:last-child .stage-connector { display: none; }
+.stage-connector .flow-dot {
+  position: absolute; top: -3px; width: 8px; height: 8px;
+  border-radius: 50%; animation: flowDot 2.5s linear infinite;
+}
+@keyframes flowDot {
+  0% { left: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+/* Active stage styles */
+.stage-node.active-blue {
+  border-color: var(--accent-blue);
+  background: rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+}
+.stage-node.active-orange {
+  border-color: var(--accent-orange);
+  background: rgba(251, 146, 60, 0.1);
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.2);
+  animation: pulseStage 2s ease-in-out infinite;
+}
+.stage-node.active-green {
+  border-color: var(--accent-green);
+  background: rgba(52, 211, 153, 0.1);
+  box-shadow: 0 0 20px rgba(52, 211, 153, 0.2);
+}
+.stage-node.completed {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.05);
+}
+.stage-node.completed .stage-icon { opacity: 0.5; }
+@keyframes pulseStage {
+  0%, 100% { box-shadow: 0 0 20px rgba(251, 146, 60, 0.2); }
+  50% { box-shadow: 0 0 35px rgba(251, 146, 60, 0.35); }
+}
+/* Case tags under stages */
+.stage-cases { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.case-tag {
+  font-size: 0.62rem; font-weight: 600; padding: 3px 8px;
+  border-radius: 4px; white-space: nowrap;
+}
+.case-tag.blue  { background: rgba(102,126,234,0.15); color: var(--accent-blue); }
+.case-tag.orange { background: rgba(251,146,60,0.15); color: var(--accent-orange); }
+.case-tag.green { background: rgba(52,211,153,0.15); color: var(--accent-green); }
+/* Pipeline processing animation */
+.pipeline-processing .stage-node {
+  animation: stageProcess 0.6s ease-in-out;
+}
+@keyframes stageProcess {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CLAIMS TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.table-container { padding: 0; overflow-x: auto; }
+.claims-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.claims-table thead th {
+  text-align: left; padding: 14px 16px;
+  font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.01);
+}
+.claims-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background var(--transition-fast);
+}
+.claims-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.claims-table td {
+  padding: 14px 16px; vertical-align: middle;
+  white-space: nowrap;
+}
+.claim-id { font-weight: 700; color: var(--accent-blue); font-family: 'Inter', monospace; }
+.risk-badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+}
+.risk-low    { background: rgba(52,211,153,0.12); color: var(--accent-green); }
+.risk-medium { background: rgba(251,191,36,0.12); color: var(--accent-yellow); }
+.risk-high   { background: rgba(248,113,113,0.12); color: var(--accent-red); }
+.stage-badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+  background: rgba(102,126,234,0.1); color: var(--accent-blue);
+}
+.status-cell { font-weight: 500; }
+/* New row animation */
+.claims-table tbody tr.new-row {
+  animation: slideInRow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideInRow {
+  0% { opacity: 0; transform: translateX(-30px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TWO-COLUMN LAYOUT FOR FORM + HITL
+   ═══════════════════════════════════════════════════════════════ */
+.dual-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 900px) { .dual-panel { grid-template-columns: 1fr; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBMIT CLAIM FORM
+   ═══════════════════════════════════════════════════════════════ */
+.form-panel { padding: 24px; }
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px; color: var(--text-primary);
+  font-family: 'Inter', sans-serif; font-size: 0.88rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+}
+.form-group textarea { resize: vertical; min-height: 70px; }
+.form-group select { cursor: pointer; }
+.form-group select option { background: var(--bg-secondary); color: var(--text-primary); }
+.btn-submit {
+  margin-top: 18px; width: 100%; padding: 13px;
+  background: var(--accent-gradient);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-family: 'Inter', sans-serif;
+  font-size: 0.92rem; font-weight: 700; cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102,126,234,0.35);
+}
+.btn-submit:active:not(:disabled) { transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+.btn-submit .spinner {
+  display: none; width: 20px; height: 20px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto;
+}
+.btn-submit.loading .btn-text { display: none; }
+.btn-submit.loading .spinner { display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Processing steps overlay */
+.processing-overlay {
+  display: none; margin-top: 16px; padding: 16px;
+  background: rgba(0,0,0,0.3); border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+}
+.processing-overlay.active { display: block; animation: fadeIn 0.3s ease; }
+.processing-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; font-size: 0.82rem; color: var(--text-muted);
+  transition: color 0.3s;
+}
+.processing-step.active { color: var(--accent-cyan); }
+.processing-step.done { color: var(--accent-green); }
+.processing-step .step-icon { width: 20px; text-align: center; }
+.processing-step.active .step-icon { animation: spin 1s linear infinite; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   HUMAN-IN-THE-LOOP PANEL
+   ═══════════════════════════════════════════════════════════════ */
+.hitl-panel { padding: 24px; }
+.hitl-card {
+  padding: 16px; background: rgba(255,255,255,0.02);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md); margin-bottom: 14px;
+  transition: all var(--transition-fast);
+}
+.hitl-card:last-child { margin-bottom: 0; }
+.hitl-card:hover { border-color: var(--glass-border-hover); }
+.hitl-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.hitl-claim-id { font-weight: 700; color: var(--accent-orange); font-size: 0.88rem; }
+.hitl-priority {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 4px;
+  background: rgba(248,113,113,0.12); color: var(--accent-red);
+}
+.hitl-desc { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.5; }
+.hitl-actions { display: flex; gap: 10px; }
+.btn-approve, .btn-deny {
+  padding: 8px 20px; border: none; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 0.82rem;
+  font-weight: 600; cursor: pointer; transition: all var(--transition-fast);
+}
+.btn-approve {
+  background: rgba(52,211,153,0.15); color: var(--accent-green);
+  border: 1px solid rgba(52,211,153,0.25);
+}
+.btn-approve:hover { background: rgba(52,211,153,0.25); transform: translateY(-1px); }
+.btn-deny {
+  background: rgba(248,113,113,0.1); color: var(--accent-red);
+  border: 1px solid rgba(248,113,113,0.2);
+}
+.btn-deny:hover { background: rgba(248,113,113,0.2); transform: translateY(-1px); }
+/* Resolved state */
+.hitl-card.resolved {
+  opacity: 0.5; pointer-events: none;
+  border-color: rgba(52,211,153,0.2);
+}
+.hitl-resolved-badge {
+  display: none; align-items: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 600; color: var(--accent-green);
+}
+.hitl-card.resolved .hitl-actions { display: none; }
+.hitl-card.resolved .hitl-resolved-badge { display: flex; }
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════ */
+.toast-container {
+  position: fixed; top: 24px; right: 24px;
+  z-index: 9999; display: flex; flex-direction: column; gap: 10px;
+}
+.toast {
+  padding: 14px 20px; border-radius: var(--radius-md);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  font-size: 0.85rem; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 380px; box-shadow: var(--shadow-lg);
+}
+.toast.success { background: rgba(52,211,153,0.12); color: var(--accent-green); border-color: rgba(52,211,153,0.2); }
+.toast.info    { background: rgba(102,126,234,0.12); color: var(--accent-blue); border-color: rgba(102,126,234,0.2); }
+.toast.warning { background: rgba(251,191,36,0.12); color: var(--accent-yellow); border-color: rgba(251,191,36,0.2); }
+.toast.removing { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(60px) scale(0.95); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(60px) scale(0.95); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.footer {
+  text-align: center; padding: 28px; margin-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+.footer-primary {
+  font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+.footer-secondary { font-size: 0.72rem; color: var(--text-muted); }
+.footer-secondary span {
+  background: var(--accent-gradient); -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; background-clip: text;
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .app-wrapper { padding: 0 12px 40px; }
+  .topbar { padding: 14px 18px; }
+  .logo { font-size: 1.3rem; }
+  .stat-value { font-size: 1.5rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .agents-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .pipeline-container { padding: 18px 12px; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+.fade-in-up {
+  opacity: 0; transform: translateY(20px);
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fadeInUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+.stagger-6 { animation-delay: 0.3s; }
+.stagger-7 { animation-delay: 0.35s; }
+.stagger-8 { animation-delay: 0.4s; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-grid"></div>
+<div class="bg-radial"></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-wrapper">
+
+  <!-- ═══════════ TOP BAR ═══════════ -->
+  <div class="topbar glass fade-in-up">
+    <div class="topbar-left">
+      <div>
+        <div class="logo"><span class="logo-emoji">🛡️</span> ClaimFlow AI</div>
+        <div class="subtitle">Intelligent Insurance Claims Orchestration</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        System Online
+      </div>
+      <div class="hackathon-badge">
+        <i class="fa-solid fa-trophy" style="margin-right:4px"></i>
+        UiPath AgentHack 2026
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ STATS CARDS ═══════════ -->
+  <div class="section">
+    <div class="stats-grid">
+      <div class="stat-card glass fade-in-up stagger-1">
+        <div class="stat-icon"><i class="fa-solid fa-file-invoice"></i></div>
+        <div class="stat-value" data-target="247" data-suffix="">0</div>
+        <div class="stat-label">Total Claims Processed</div>
+        <div class="stat-change positive"><i class="fa-solid fa-arrow-up"></i> 32% this month</div>
+      </div>
+      <div class="stat-card glass fade-in-up stagger-2">
+        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-value" data-target="2.4" data-suffix=" hrs" data-decimals="1">0</div>
+        <div class="stat-label">Avg Processing Time</div>
+        <div class="stat-change positive"><i class="fa-solid fa-arrow-down"></i> Was 4.2 days</div>
+      </div>
+      <div class="stat-card glass fade-in-up stagger-3">
+        <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="stat-value" data-target="94.7" data-suffix="%" data-decimals="1">0</div>
+        <div class="stat-label">Fraud Detection Rate</div>
+        <div class="stat-change highlight"><i class="fa-solid fa-bolt"></i> GPT-4o powered</div>
+      </div>
+      <div class="stat-card glass fade-in-up stagger-4">
+        <div class="stat-icon"><i class="fa-solid fa-spinner"></i></div>
+        <div class="stat-value" data-target="12" data-suffix="">0</div>
+        <div class="stat-label">Active Cases</div>
+        <div class="stat-change positive"><i class="fa-solid fa-check"></i> 3 closing today</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ AGENT STATUS ═══════════ -->
+  <div class="section fade-in-up stagger-3">
+    <div class="section-header">
+      <i class="fa-solid fa-robot"></i> Agent Status
+      <div class="line"></div>
+    </div>
+    <div class="agents-grid" id="agentsGrid">
+      <!-- Agents injected by JS -->
+    </div>
+  </div>
+
+  <!-- ═══════════ PIPELINE ═══════════ -->
+  <div class="section fade-in-up stagger-4">
+    <div class="section-header">
+      <i class="fa-solid fa-diagram-project"></i> Live Case Pipeline — Maestro Case Orchestration
+      <div class="line"></div>
+    </div>
+    <div class="pipeline-container glass" id="pipelineContainer">
+      <div class="pipeline-stages" id="pipelineStages">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ RECENT CLAIMS TABLE ═══════════ -->
+  <div class="section fade-in-up stagger-5">
+    <div class="section-header">
+      <i class="fa-solid fa-table-list"></i> Recent Claims
+      <div class="line"></div>
+    </div>
+    <div class="table-container glass">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Claim ID</th><th>Claimant</th><th>Type</th><th>Amount</th><th>Risk Score</th><th>Stage</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="claimsTableBody">
+          <!-- Injected by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════ DUAL PANEL: FORM + HITL ═══════════ -->
+  <div class="section dual-panel fade-in-up stagger-6">
+
+    <!-- Submit Claim Form -->
+    <div class="form-panel glass">
+      <div class="section-header" style="margin-bottom:18px">
+        <i class="fa-solid fa-paper-plane"></i> Submit New Claim
+      </div>
+      <form id="claimForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Claimant Name</label>
+            <input type="text" id="inputName" placeholder="e.g. Sarah Williams" required>
+          </div>
+          <div class="form-group">
+            <label>Claim Type</label>
+            <select id="inputType" required>
+              <option value="">Select type...</option>
+              <option value="AUTO">🚗 AUTO</option>
+              <option value="HOME">🏠 HOME</option>
+              <option value="HEALTH">🏥 HEALTH</option>
+              <option value="LIFE">💚 LIFE</option>
+              <option value="TRAVEL">✈️ TRAVEL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Claim Amount ($)</label>
+            <input type="number" id="inputAmount" placeholder="e.g. 5000" required min="1">
+          </div>
+          <div class="form-group">
+            <label>Policy Number</label>
+            <input type="text" id="inputPolicy" placeholder="e.g. POL-2026-0042">
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <textarea id="inputDesc" placeholder="Describe the incident..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="btnSubmit">
+          <span class="btn-text"><i class="fa-solid fa-paper-plane"></i>&nbsp; Submit Claim</span>
+          <span class="spinner"></span>
+        </button>
+      </form>
+      <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-step" data-step="0">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>📄 Document Intake Agent — parsing submission...</span>
+        </div>
+        <div class="processing-step" data-step="1">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>🔀 Triage Agent — classifying claim type & urgency...</span>
+        </div>
+        <div class="processing-step" data-step="2">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>🔍 Fraud Detection Agent — analyzing risk patterns...</span>
+        </div>
+        <div class="processing-step" data-step="3">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>📋 Compliance Agent — validating policy coverage...</span>
+        </div>
+        <div class="processing-step" data-step="4">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>💬 Communication Agent — drafting acknowledgement...</span>
+        </div>
+        <div class="processing-step" data-step="5">
+          <span class="step-icon"><i class="fa-solid fa-circle-notch"></i></span>
+          <span>✅ Claim registered in Maestro Case pipeline</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Human-in-the-Loop Panel -->
+    <div class="hitl-panel glass">
+      <div class="section-header" style="margin-bottom:18px">
+        <i class="fa-solid fa-user-check"></i> Human-in-the-Loop Review
+      </div>
+
+      <div class="hitl-card" id="hitlCard1">
+        <div class="hitl-header">
+          <span class="hitl-claim-id">CLM-C3D4</span>
+          <span class="hitl-priority">High Risk</span>
+        </div>
+        <div class="hitl-desc">
+          <strong>Fraud Alert:</strong> Claim flagged with risk score <strong>87/100</strong>. Pattern matches known fraudulent submissions. Manual review required before proceeding.
+        </div>
+        <div class="hitl-actions">
+          <button class="btn-approve" onclick="resolveHITL('hitlCard1', 'approved', 'CLM-C3D4')">
+            <i class="fa-solid fa-check"></i>&nbsp; Approve
+          </button>
+          <button class="btn-deny" onclick="resolveHITL('hitlCard1', 'denied', 'CLM-C3D4')">
+            <i class="fa-solid fa-xmark"></i>&nbsp; Deny
+          </button>
+        </div>
+        <div class="hitl-resolved-badge">
+          <i class="fa-solid fa-check-circle"></i> <span class="resolved-text"></span>
+        </div>
+      </div>
+
+      <div class="hitl-card" id="hitlCard2">
+        <div class="hitl-header">
+          <span class="hitl-claim-id">CLM-G7H8</span>
+          <span class="hitl-priority" style="background:rgba(251,191,36,0.12);color:var(--accent-yellow)">Review</span>
+        </div>
+        <div class="hitl-desc">
+          <strong>Settlement Limit:</strong> Proposed settlement <strong>$33,250</strong> exceeds the auto-approval threshold of $25,000. Supervisor sign-off required.
+        </div>
+        <div class="hitl-actions">
+          <button class="btn-approve" onclick="resolveHITL('hitlCard2', 'approved', 'CLM-G7H8')">
+            <i class="fa-solid fa-check"></i>&nbsp; Approve
+          </button>
+          <button class="btn-deny" onclick="resolveHITL('hitlCard2', 'denied', 'CLM-G7H8')">
+            <i class="fa-solid fa-xmark"></i>&nbsp; Deny
+          </button>
+        </div>
+        <div class="hitl-resolved-badge">
+          <i class="fa-solid fa-check-circle"></i> <span class="resolved-text"></span>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;padding:14px;background:rgba(102,126,234,0.06);border-radius:var(--radius-md);border:1px solid rgba(102,126,234,0.12)">
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-secondary)">
+          <i class="fa-solid fa-info-circle" style="color:var(--accent-blue)"></i>
+          <span>Maestro Case automatically routes high-risk decisions to human reviewers while continuing parallel processing of other stages.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <div class="footer fade-in-up stagger-8">
+    <div class="footer-primary">
+      Built for <span style="background:var(--accent-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">UiPath AgentHack 2026</span> &nbsp;|&nbsp; Track 1: Maestro Case
+    </div>
+    <div class="footer-secondary">
+      Powered by <span>UiPath Maestro Case</span> • <span>LangChain</span> • <span>CrewAI</span> • <span>GPT-4o</span>
+    </div>
+  </div>
+
+</div><!-- /app-wrapper -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA & CONFIG
+   ═══════════════════════════════════════════════════════════════ */
+const AGENTS = [
+  { emoji: '📄', name: 'Document Intake Agent', framework: 'UiPath Agent Builder', lastRun: '12s ago' },
+  { emoji: '🔀', name: 'Triage Agent',          framework: 'UiPath Agent Builder', lastRun: '12s ago' },
+  { emoji: '🔍', name: 'Fraud Detection Agent', framework: 'LangChain + GPT-4o',  lastRun: '45s ago' },
+  { emoji: '📋', name: 'Compliance Agent',      framework: 'UiPath Python SDK',    lastRun: '1m ago'  },
+  { emoji: '💬', name: 'Communication Agent',   framework: 'CrewAI',               lastRun: '2m ago'  },
+  { emoji: '💳', name: 'Settlement Bot',        framework: 'UiPath RPA',           lastRun: '5m ago'  },
+];
+
+const PIPELINE_STAGES = [
+  { id: 'INTAKE',         icon: '📥', label: 'Intake' },
+  { id: 'TRIAGE',         icon: '🔀', label: 'Triage' },
+  { id: 'INVESTIGATION',  icon: '🔎', label: 'Investigate' },
+  { id: 'FRAUD_REVIEW',   icon: '🛡️', label: 'Fraud Review' },
+  { id: 'ASSESSMENT',     icon: '📊', label: 'Assessment' },
+  { id: 'SETTLEMENT',     icon: '💰', label: 'Settlement' },
+  { id: 'PAYMENT',        icon: '💳', label: 'Payment' },
+  { id: 'CLOSED',         icon: '✅', label: 'Closed' },
+];
+
+const STAGE_INDEX = {};
+PIPELINE_STAGES.forEach((s, i) => STAGE_INDEX[s.id] = i);
+
+const SAMPLE_CLAIMS = [
+  { id: 'CLM-A1B2', name: 'John Smith',   type: 'AUTO',   amount: 1500,  risk: 15,  riskLabel: 'Low',  stage: 'CLOSED',          status: '✅ Settled',            statusClass: '' },
+  { id: 'CLM-C3D4', name: 'Jane Doe',     type: 'AUTO',   amount: 95000, risk: 87,  riskLabel: 'High', stage: 'FRAUD_REVIEW',     status: '⚠️ Under Investigation', statusClass: '' },
+  { id: 'CLM-E5F6', name: 'Robert J.',    type: 'HEALTH', amount: 8500,  risk: 22,  riskLabel: 'Low',  stage: 'ASSESSMENT',       status: '🔄 Processing',         statusClass: '' },
+  { id: 'CLM-G7H8', name: 'Maria G.',     type: 'HOME',   amount: 35000, risk: 45,  riskLabel: 'Med',  stage: 'ADJUSTER_REVIEW',  status: '👤 Human Review',       statusClass: '' },
+  { id: 'CLM-I9J0', name: 'Alex Chen',    type: 'TRAVEL', amount: 3200,  risk: 18,  riskLabel: 'Low',  stage: 'SETTLEMENT',       status: '📨 Offer Sent',         statusClass: '' },
+];
+
+// Pipeline case markers (which cases sit at which stage)
+const PIPELINE_CASES = {
+  'FRAUD_REVIEW': [{ id: 'CLM-C3D4', color: 'orange' }],
+  'ASSESSMENT':   [{ id: 'CLM-E5F6', color: 'blue'   }],
+  'SETTLEMENT':   [{ id: 'CLM-I9J0', color: 'green'  }],
+};
+
+const PIPELINE_ACTIVE_STAGES = {
+  'FRAUD_REVIEW': 'active-orange',
+  'ASSESSMENT':   'active-blue',
+  'SETTLEMENT':   'active-green',
+};
+
+let claimCounter = 247;
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY FUNCTIONS
+   ═══════════════════════════════════════════════════════════════ */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+function formatCurrency(n) {
+  return '$' + n.toLocaleString('en-US');
+}
+function generateClaimId() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let id = 'CLM-';
+  for (let i = 0; i < 4; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  return id;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ═══════════════════════════════════════════════════════════════ */
+function showToast(message, type = 'success', duration = 4000) {
+  const container = $('#toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const iconMap = { success: 'fa-check-circle', info: 'fa-info-circle', warning: 'fa-exclamation-triangle' };
+  toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('removing');
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATED COUNTERS
+   ═══════════════════════════════════════════════════════════════ */
+function animateCounters() {
+  $$('.stat-value[data-target]').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const decimals = parseInt(el.dataset.decimals) || 0;
+    const duration = 1800;
+    const startTime = performance.now();
+    function update(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 4); // easeOutQuart
+      const current = (target * eased).toFixed(decimals);
+      el.textContent = (decimals > 0 ? current : Math.round(current)) + suffix;
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: AGENTS GRID
+   ═══════════════════════════════════════════════════════════════ */
+function renderAgents() {
+  const grid = $('#agentsGrid');
+  grid.innerHTML = AGENTS.map((a, i) => `
+    <div class="agent-card glass fade-in-up stagger-${i + 1}">
+      <div class="agent-emoji">${a.emoji}</div>
+      <div class="agent-info">
+        <div class="agent-name">${a.name}</div>
+        <div class="agent-framework">${a.framework}</div>
+        <div class="agent-meta">
+          <div class="agent-status"><span class="agent-status-dot"></span> Active</div>
+          <div class="agent-lastrun"><i class="fa-regular fa-clock"></i> ${a.lastRun}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: PIPELINE
+   ═══════════════════════════════════════════════════════════════ */
+function renderPipeline() {
+  const container = $('#pipelineStages');
+  container.innerHTML = PIPELINE_STAGES.map((stage, i) => {
+    const activeClass = PIPELINE_ACTIVE_STAGES[stage.id] || '';
+    // Stages before the first active case are "completed"
+    const isCompleted = !activeClass && i < 3;
+    const nodeClass = activeClass || (isCompleted ? 'completed' : '');
+    const cases = PIPELINE_CASES[stage.id] || [];
+    const caseTags = cases.map(c => `<span class="case-tag ${c.color}">${c.id}</span>`).join('');
+    const flowDotColor = i < 3 ? 'var(--accent-green)' : (i < 6 ? 'var(--accent-blue)' : 'var(--accent-purple)');
+    const connector = i < PIPELINE_STAGES.length - 1
+      ? `<div class="stage-connector"><div class="flow-dot" style="background:${flowDotColor};animation-delay:${i * 0.3}s"></div></div>`
+      : '';
+    return `
+      <div class="pipeline-stage">
+        <div class="stage-node ${nodeClass}" id="stage-${stage.id}">
+          <span class="stage-icon">${stage.icon}</span>
+          ${stage.label}
+        </div>
+        ${connector}
+        <div class="stage-cases">${caseTags}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER: CLAIMS TABLE
+   ═══════════════════════════════════════════════════════════════ */
+function riskClass(label) {
+  return label === 'Low' ? 'risk-low' : label === 'Med' ? 'risk-medium' : 'risk-high';
+}
+function renderClaims() {
+  const tbody = $('#claimsTableBody');
+  tbody.innerHTML = SAMPLE_CLAIMS.map(c => `
+    <tr data-claim-id="${c.id}">
+      <td><span class="claim-id">${c.id}</span></td>
+      <td>${c.name}</td>
+      <td>${c.type}</td>
+      <td>${formatCurrency(c.amount)}</td>
+      <td><span class="risk-badge ${riskClass(c.riskLabel)}">${c.risk} (${c.riskLabel})</span></td>
+      <td><span class="stage-badge">${c.stage}</span></td>
+      <td class="status-cell">${c.status}</td>
+    </tr>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SUBMIT CLAIM — FULL PIPELINE SIMULATION
+   ═══════════════════════════════════════════════════════════════ */
+$('#claimForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const name = $('#inputName').value.trim();
+  const type = $('#inputType').value;
+  const amount = parseInt($('#inputAmount').value);
+  const desc = $('#inputDesc').value.trim();
+  if (!name || !type || !amount) return;
+
+  const btn = $('#btnSubmit');
+  const overlay = $('#processingOverlay');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  overlay.classList.add('active');
+
+  const steps = $$('.processing-step');
+  const claimId = generateClaimId();
+  const risk = Math.floor(Math.random() * 40) + 5;
+  const riskLabel = risk < 30 ? 'Low' : risk < 60 ? 'Med' : 'High';
+
+  // Animate through processing steps
+  for (let i = 0; i < steps.length; i++) {
+    steps[i].classList.add('active');
+    await sleep(700 + Math.random() * 400);
+    steps[i].classList.remove('active');
+    steps[i].classList.add('done');
+    steps[i].querySelector('.step-icon').innerHTML = '<i class="fa-solid fa-check"></i>';
+  }
+
+  await sleep(300);
+
+  // Add to table
+  const newClaim = {
+    id: claimId, name, type, amount, risk, riskLabel,
+    stage: 'TRIAGE', status: '🔄 Processing'
+  };
+  SAMPLE_CLAIMS.unshift(newClaim);
+  renderClaims();
+  const firstRow = $('#claimsTableBody tr');
+  if (firstRow) firstRow.classList.add('new-row');
+
+  // Update stats
+  claimCounter++;
+  const totalEl = $$('.stat-value[data-target]')[0];
+  totalEl.dataset.target = claimCounter;
+  totalEl.textContent = claimCounter;
+
+  const activeEl = $$('.stat-value[data-target]')[3];
+  const activeCases = parseInt(activeEl.dataset.target) + 1;
+  activeEl.dataset.target = activeCases;
+  activeEl.textContent = activeCases;
+
+  // Reset form
+  btn.classList.remove('loading');
+  btn.disabled = false;
+  this.reset();
+  overlay.classList.remove('active');
+  steps.forEach(s => {
+    s.classList.remove('done', 'active');
+    s.querySelector('.step-icon').innerHTML = '<i class="fa-solid fa-circle-notch"></i>';
+  });
+
+  showToast(`Claim <strong>${claimId}</strong> submitted successfully! Now in Triage.`, 'success');
+});
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ═══════════════════════════════════════════════════════════════
+   HUMAN-IN-THE-LOOP RESOLUTION
+   ═══════════════════════════════════════════════════════════════ */
+function resolveHITL(cardId, action, claimId) {
+  const card = document.getElementById(cardId);
+  const badge = card.querySelector('.hitl-resolved-badge .resolved-text');
+  if (action === 'approved') {
+    badge.textContent = 'Approved — moved to next stage';
+    showToast(`Claim <strong>${claimId}</strong> approved. Moving to next pipeline stage.`, 'success');
+    // Update the table row
+    updateClaimRow(claimId, action);
+  } else {
+    badge.textContent = 'Denied — claim rejected';
+    showToast(`Claim <strong>${claimId}</strong> denied. Claim closed.`, 'warning');
+    updateClaimRow(claimId, action);
+  }
+  card.classList.add('resolved');
+}
+
+function updateClaimRow(claimId, action) {
+  const row = document.querySelector(`tr[data-claim-id="${claimId}"]`);
+  if (!row) return;
+  const cells = row.querySelectorAll('td');
+  if (action === 'approved') {
+    if (claimId === 'CLM-C3D4') {
+      cells[5].innerHTML = '<span class="stage-badge">ASSESSMENT</span>';
+      cells[6].textContent = '🔄 Processing';
+    } else if (claimId === 'CLM-G7H8') {
+      cells[5].innerHTML = '<span class="stage-badge">SETTLEMENT</span>';
+      cells[6].textContent = '📨 Offer Sent';
+    }
+  } else {
+    cells[5].innerHTML = '<span class="stage-badge" style="background:rgba(248,113,113,0.1);color:var(--accent-red)">CLOSED</span>';
+    cells[6].textContent = '❌ Denied';
+  }
+  row.classList.add('new-row');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PARTICLE BACKGROUND (Canvas)
+   ═══════════════════════════════════════════════════════════════ */
+function initParticles() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.radius = Math.random() * 1.5 + 0.5;
+      this.opacity = Math.random() * 0.3 + 0.05;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > w) this.vx *= -1;
+      if (this.y < 0 || this.y > h) this.vy *= -1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(102, 126, 234, ${this.opacity})`;
+      ctx.fill();
+    }
+  }
+
+  particles = Array.from({ length: 60 }, () => new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(102, 126, 234, ${0.04 * (1 - dist / 150)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  initParticles();
+  renderAgents();
+  renderPipeline();
+  renderClaims();
+  // Delay counter animation slightly so user sees it
+  setTimeout(animateCounters, 400);
+});
+</script>
+</body>
+</html>
